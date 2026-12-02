@@ -40,3 +40,9 @@ configured by `deploy/nginx/nginx.conf`. The Node.js S2I assemble script compile
 the assets; a chained Nginx S2I build copies only those assets and the server
 configuration. Git-backed OKD BuildConfigs are maintained in the parent TuxTrip
 repository.
+
+The trip form rounds displayed routing distances and manually entered distances
+to one decimal place in kilometres. Values that round to zero are rejected;
+leaving the distance empty retains the backend's automatic calculation.
+
+Run the distance-rounding tests with `node --test src/utils/distance.test.js`.

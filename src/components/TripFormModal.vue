@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch, defineProps, defineEmits, onMounted, onUnmounted, computed } from 'vue';
 import { apiService } from '@/services/apiService';
+import { formatDistance } from '@/utils/distance';
 
 // Leaflet imports
 import L from 'leaflet';
@@ -135,7 +136,7 @@ const setupRoutingMachine = () => {
             const routes = e.routes;
             if (routes.length > 0) {
                 // The distance is in meters, convert to km
-                mapCalculatedDistance.value = (routes[0].summary.totalDistance / 1000).toFixed(2);
+                mapCalculatedDistance.value = formatDistance(routes[0].summary.totalDistance / 1000);
                 mapApiError.value = null; // Clear any previous errors
             } else {
                 mapCalculatedDistance.value = null;
@@ -229,26 +230,40 @@ watch([() => tripForm.value.start_location_id, () => tripForm.value.end_location
 const useMapDistance = () => {
     if (mapCalculatedDistance.value !== null) {
         tripForm.value.distance_km = mapCalculatedDistance.value;
+        if (Number(mapCalculatedDistance.value) > 0) {
+            delete formErrors.value.distance_km;
+        }
+    }
+};
+
+const normalizeDistance = () => {
+    const distance = tripForm.value.distance_km;
+    if (distance !== null && distance !== '' && Number.isFinite(Number(distance))) {
+        tripForm.value.distance_km = formatDistance(Number(distance));
+        if (Number(tripForm.value.distance_km) > 0) {
+            delete formErrors.value.distance_km;
+        }
     }
 };
 
 const validateForm = () => {
     formErrors.value = {};
-    if (!tripForm.value.date) formErrors.value.date = i18n.global.t('trips.dateRequired');
-    if (!tripForm.value.start_location_id) formErrors.value.start_location_id = i18n.global.t('trips.startLocationRequired');
-    if (!tripForm.value.end_location_id) formErrors.value.end_location_id = i18n.global.t('trips.endLocationRequired');
-    if (!tripForm.value.purpose) formErrors.value.purpose = i18n.global.t('trips.purposeRequired');
+    if (!tripForm.value.date) formErrors.value.date = i18n.t('trips.dateRequired');
+    if (!tripForm.value.start_location_id) formErrors.value.start_location_id = i18n.t('trips.startLocationRequired');
+    if (!tripForm.value.end_location_id) formErrors.value.end_location_id = i18n.t('trips.endLocationRequired');
+    if (!tripForm.value.purpose) formErrors.value.purpose = i18n.t('trips.purposeRequired');
 
     if (tripForm.value.distance_km !== null && tripForm.value.distance_km !== '') {
-        const parsedDistance = parseFloat(tripForm.value.distance_km);
-        if (isNaN(parsedDistance) || parsedDistance <= 0) {
-            formErrors.value.distance_km = i18n.global.t('trips.distancePositive');
+        const parsedDistance = Number(tripForm.value.distance_km);
+        if (!Number.isFinite(parsedDistance) || parsedDistance <= 0) {
+            formErrors.value.distance_km = i18n.t('trips.distancePositive');
         }
     }
     return Object.keys(formErrors.value).length === 0;
 };
 
 const handleSubmit = async () => {
+    normalizeDistance();
     if (!validateForm()) {
         return;
     }
@@ -404,7 +419,7 @@ const createReturnTrip = async () => {
                         
                         <div class="form-group">
                             <label for="distance">{{ $t('trips.distanceKm') }}</label>
-                            <input type="number" step="0.1" class="form-control" :class="{ 'is-invalid': formErrors.distance_km }" id="distance" v-model="tripForm.distance_km">
+                            <input type="number" step="any" class="form-control" :class="{ 'is-invalid': formErrors.distance_km }" id="distance" v-model="tripForm.distance_km" @blur="normalizeDistance">
                             <div class="invalid-feedback" v-if="formErrors.distance_km">{{ formErrors.distance_km }}</div>
                             <small class="form-text text-muted">{{ $t('trips.leaveEmptyForAuto') }}</small>
                         </div>
