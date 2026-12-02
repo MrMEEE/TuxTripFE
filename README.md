@@ -46,3 +46,8 @@ to one decimal place in kilometres. Values that round to zero are rejected;
 leaving the distance empty retains the backend's automatic calculation.
 
 Run the distance-rounding tests with `node --test src/utils/distance.test.js`.
+
+In the new-trip dialog, **Create with return** (**Opret med retur**) saves
+the outbound trip and its reversed return together on the same date.
+**Create return trip** in the edit dialog creates only the reversed trip,
+without modifying the original.

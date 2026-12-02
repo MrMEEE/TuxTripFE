@@ -3,6 +3,7 @@
   "couldNotFindLocationDetails": "Could not find location details.",
   "createNewTrip": "Create a new trip",
   "createReturn": "Create return trip",
+  "createWithReturn": "Create with return",
   "createReturnTrip": "Include a return trip",
   "createTrip": "Create trip",
   "creatingReturn": "Creating return trip...",

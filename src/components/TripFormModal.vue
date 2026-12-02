@@ -262,7 +262,8 @@ const validateForm = () => {
     return Object.keys(formErrors.value).length === 0;
 };
 
-const handleSubmit = async () => {
+const handleSubmit = async (includeReturn = false) => {
+    if (isSubmitting.value) return;
     normalizeDistance();
     if (!validateForm()) {
         return;
@@ -284,14 +285,14 @@ const handleSubmit = async () => {
             await apiService.updateTrip(tripForm.value.id, payload);
             console.log('Trip updated successfully!'); // Consider translating this log message too
         } else {
-            await apiService.createTrip(payload);
+            await apiService.createTrip({ ...payload, is_return_trip: includeReturn });
             console.log('Trip created successfully!'); // Consider translating this log message too
         }
         emits('tripSaved');
         handleClose();
     } catch (error) {
         console.error('Error saving trip:', error.response?.data || error.message); // Consider translating this log message too
-        formErrors.value.api = error.response?.data?.message || i18n.global.t('trips.errorSavingTrip');
+        formErrors.value.api = error.response?.data?.message || i18n.t('trips.errorSavingTrip');
     } finally {
         isSubmitting.value = false;
     }
@@ -303,57 +304,35 @@ const handleClose = () => {
 };
 
 const createReturnTrip = async () => {
-    // Ensure both start and end locations are selected for a valid return trip
-    if (!tripForm.value.start_location_id || !tripForm.value.end_location_id) {
-        mapApiError.value = i18n.global.t('trips.selectStartEndForReturn');
-        return;
-    }
-
-    isSubmitting.value = true; // Indicate that an operation is in progress
+    if (isSubmitting.value) return;
+    normalizeDistance();
+    if (!validateForm()) return;
+    isSubmitting.value = true;
 
     try {
-        // Get the original locations
         const originalStartLoc = getLocationById(tripForm.value.start_location_id);
         const originalEndLoc = getLocationById(tripForm.value.end_location_id);
 
         if (!originalStartLoc || !originalEndLoc) {
-            mapApiError.value = i18n.global.t('trips.couldNotFindLocationDetails');
-            isSubmitting.value = false;
+            formErrors.value.api = i18n.t('trips.couldNotFindLocationDetails');
             return;
         }
 
-        // Prepare the payload for the NEW return trip
         const returnTripPayload = {
-            // Date for the return trip (e.g., same day or next day)
-            // For simplicity, let's use the same date for now.
-            // You might want to allow user to pick a date or default to tomorrow.
-            date: tripForm.value.date, // Or new Date().toISOString().slice(0, 10) for today, or add 1 day
-            start_location_id: tripForm.value.end_location_id, // Start of return is end of original
-            end_location_id: tripForm.value.start_location_id,   // End of return is start of original
-            purpose: `${i18n.global.t('trips.return')}: ${originalEndLoc.name} ${i18n.global.t('common.to')} ${originalStartLoc.name}`, // Dynamic purpose
-            // You can decide if the distance should be null (for re-calculation by map)
-            // or if it should be copied from mapCalculatedDistance or original tripForm.distance_km
+            date: tripForm.value.date,
+            start_location_id: tripForm.value.end_location_id,
+            end_location_id: tripForm.value.start_location_id,
+            purpose: `${i18n.t('trips.return')}: ${originalEndLoc.name} ${i18n.t('common.to')} ${originalStartLoc.name}`,
             distance_km: mapCalculatedDistance.value ? parseFloat(mapCalculatedDistance.value) : null,
-            // If you want to automatically set it from current form:
-            // distance_km: tripForm.value.distance_km ? parseFloat(tripForm.value.distance_km) : null,
         };
 
-        // Validate payload if needed, although API should handle it
-        // (You might add a simplified validation here for user feedback)
-
         await apiService.createTrip(returnTripPayload);
-        console.log('Return trip created successfully!'); // Consider translating this log message too
-
-        // Notify parent component that a trip (the new return trip) was saved
         emits('tripSaved');
-
-        // Close the current modal after creating the return trip
-        // The parent component should then refresh the trip list
         handleClose();
 
     } catch (error) {
-        console.error('Error creating return trip:', error.response?.data || error.message); // Consider translating this log message too
-        mapApiError.value = error.response?.data?.message || i18n.global.t('trips.errorCreatingReturnTrip');
+        console.error('Error creating return trip:', error.response?.data || error.message);
+        formErrors.value.api = error.response?.data?.message || i18n.t('trips.errorCreatingReturnTrip');
     } finally {
         isSubmitting.value = false;
     }
@@ -376,7 +355,7 @@ const createReturnTrip = async () => {
                     <div v-if="formErrors.api" class="alert alert-danger" role="alert">
                         {{ formErrors.api }}
                     </div>
-                    <form @submit.prevent="handleSubmit">
+                    <form @submit.prevent="handleSubmit()">
                         <div class="form-group">
                             <label for="tripDate">{{ $t('trips.date') }}</label>
                             <input type="date" class="form-control" :class="{ 'is-invalid': formErrors.date }" id="tripDate" v-model="tripForm.date">
@@ -430,6 +409,9 @@ const createReturnTrip = async () => {
 
                         <button type="submit" class="btn btn-primary" :disabled="isSubmitting">
                             {{ isSubmitting ? $t('common.saving') : (tripForm.id ? $t('trips.updateTrip') : $t('trips.createTrip')) }}
+                        </button>
+                        <button v-if="tripForm.id === null" type="button" class="btn btn-primary ml-2" @click="handleSubmit(true)" :disabled="isSubmitting">
+                            {{ isSubmitting ? $t('common.saving') : $t('trips.createWithReturn') }}
                         </button>
                     </form>
                 </div>
