@@ -1,0 +1,22 @@
+{
+  "actions": "Handlinger",
+  "and": "og",
+  "areYouSure": "Er du sikker?",
+  "backToHomepage": "Tilbage til forsiden",
+  "cancel": "Annuller",
+  "cannotRevert": "Denne handling kan ikke fortrydes.",
+  "confirm": "Bekræft",
+  "delete": "Slet",
+  "deleted": "Slettet",
+  "edit": "Rediger",
+  "error": "Fejl",
+  "errorMatrix": "Den ønskede side blev ikke fundet.",
+  "loading": "Indlæser...",
+  "mustBeValidNumbers": "skal være gyldige tal",
+  "pageNotFound": "Siden blev ikke fundet",
+  "saving": "Gemmer...",
+  "selectLocation": "Vælg en lokation",
+  "to": "til",
+  "unknown": "Ukendt",
+  "yesDeleteIt": "Ja, slet"
+}

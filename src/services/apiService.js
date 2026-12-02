@@ -2,7 +2,7 @@ import axios from 'axios';
 // DO NOT import authStore here to prevent circular dependency
 // import { useAuthStore } from '@/stores/authStore'; // This line correctly commented out
 
-const API_URL = 'http://localhost:5000/api'; // Ensure your API base URL is correct
+const API_URL = import.meta.env.VITE_API_URL || '/api';
 
 const api = axios.create({
     baseURL: API_URL,

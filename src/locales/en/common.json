@@ -1,0 +1,22 @@
+{
+  "actions": "Actions",
+  "and": "and",
+  "areYouSure": "Are you sure?",
+  "backToHomepage": "Back to homepage",
+  "cancel": "Cancel",
+  "cannotRevert": "This action cannot be undone.",
+  "confirm": "Confirm",
+  "delete": "Delete",
+  "deleted": "Deleted",
+  "edit": "Edit",
+  "error": "Error",
+  "errorMatrix": "The page you requested could not be found.",
+  "loading": "Loading...",
+  "mustBeValidNumbers": "must be valid numbers",
+  "pageNotFound": "Page not found",
+  "saving": "Saving...",
+  "selectLocation": "Select a location",
+  "to": "to",
+  "unknown": "Unknown",
+  "yesDeleteIt": "Yes, delete it"
+}

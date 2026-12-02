@@ -6,6 +6,15 @@ import { VitePWA } from 'vite-plugin-pwa' // Import VitePWA
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  server: {
+    proxy: {
+      '/api': 'http://localhost:5000',
+      '/routing': {
+        target: 'http://localhost:5001',
+        rewrite: path => path.replace(/^\/routing/, '')
+      }
+    }
+  },
   plugins: [
     vue(),
     VitePWA({

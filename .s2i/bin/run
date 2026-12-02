@@ -1,0 +1,3 @@
+#!/bin/sh
+echo "This image contains build assets; deploy the Nginx S2I runtime image instead." >&2
+exit 1

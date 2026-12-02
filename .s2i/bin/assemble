@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+cp -a /tmp/src/. /opt/app-root/src/
+cd /opt/app-root/src
+npm ci --no-audit --no-fund
+npm run build

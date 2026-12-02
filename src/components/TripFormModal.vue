@@ -120,7 +120,7 @@ const setupRoutingMachine = () => {
             },
             // CRUCIAL: Configure LRM to use your OSRM backend
             router: L.Routing.osrmv1({
-                serviceUrl: 'http://localhost:5001/route/v1', // **Ensure this matches your OSRM Docker port**
+                serviceUrl: import.meta.env.VITE_OSRM_URL || '/routing/route/v1',
                 profile: 'driving' // Match your OSRM's loaded profile (e.g., 'driving', 'car', 'bike', 'foot')
             }),
             // geocoder: L.Control.Geocoder.nominatim(), // REMOVED: Requires leaflet-control-geocoder installation
