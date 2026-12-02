@@ -3,7 +3,7 @@ import { ref, watch, defineProps, defineEmits, onMounted, onUnmounted, computed 
 import { apiService } from '@/services/apiService';
 
 // Leaflet imports
-import * as L from 'leaflet';
+import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 // Import leaflet-routing-machine and its CSS
 import 'leaflet-routing-machine/dist/leaflet-routing-machine.css';
@@ -90,6 +90,9 @@ const getLocationById = (id) => {
 const setupRoutingMachine = () => {
     if (!map.value) return; // Map must be initialized
 
+    mapCalculatedDistance.value = null;
+    mapApiError.value = null;
+
     // If an existing routeControl exists, remove it before creating a new one
     if (routeControl.value) {
         map.value.removeControl(routeControl.value);
@@ -136,13 +139,13 @@ const setupRoutingMachine = () => {
                 mapApiError.value = null; // Clear any previous errors
             } else {
                 mapCalculatedDistance.value = null;
-                mapApiError.value = i18n.global.t('trips.noRouteFound');
+                mapApiError.value = i18n.t('trips.noRouteFound');
             }
         });
 
         routeControl.value.on('routingerror', (e) => {
             console.error('Routing error:', e.error.message);
-            mapApiError.value = i18n.global.t('trips.errorCalculatingRoute') + `: ${e.error.message}`;
+            mapApiError.value = i18n.t('trips.errorCalculatingRoute') + `: ${e.error.message}`;
             mapCalculatedDistance.value = null;
         });
 
