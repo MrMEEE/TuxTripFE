@@ -12,8 +12,12 @@ See [Vite Configuration Reference](https://vite.dev/config/).
 
 ## Project Setup
 
+Use Node.js 22.12 or newer (the deployment uses UBI 10 Node.js 22).
+The frontend uses Vue 3.5, Pinia 4, Vue Router 5, stable Vue i18n 11 and Vite 8.
+Use the committed lockfile for reproducible builds:
+
 ```sh
-npm install
+npm ci
 ```
 
 ### Compile and Hot-Reload for Development
